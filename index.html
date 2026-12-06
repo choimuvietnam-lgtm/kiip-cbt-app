@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KOREAN TEST PRO — For All Foreigners (13 Languages)</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="container header-inner">
+      <div>
+        <h1 class="brand-title">KOREAN TEST PRO <span class="badge-pro">FOR ALL FOREIGNERS</span></h1>
+        <p class="brand-sub">Ứng dụng tự học tiếng Hàn, luyện tập mô phỏng &amp; Cẩm nang đời sống xã hội dành cho mọi người nước ngoài tại Hàn Quốc (Tài liệu tự biên soạn độc lập • Cam kết tôn trọng bản quyền)</p>
+      </div>
+      <div class="header-controls">
+        <select id="lang-select" aria-label="Language"></select>
+        <button type="button" class="btn btn-primary btn-sm" id="btn-license">🔓 Mở khóa PRO (10.000₩)</button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tabs-bar" id="main-tabs">
+    <div class="container tabs-inner" style="flex-wrap: wrap;">
+      <button type="button" class="tab-btn active" data-tab="panel-cbt">📝 Luyện Trắc Nghiệm Mô Phỏng</button>
+      <button type="button" class="tab-btn" data-tab="panel-writing">✍️ Luyện Viết (200 chữ)</button>
+      <button type="button" class="tab-btn" data-tab="panel-speaking">🎤 Luyện Vấn Đáp</button>
+      <button type="button" class="tab-btn" data-tab="panel-dict">📖 Từ Vựng (1.631 từ)</button>
+      <button type="button" class="tab-btn" data-tab="panel-foundation">📚 Nền Tảng Tiếng Hàn</button>
+      <button type="button" class="tab-btn" data-tab="panel-slang">🔥 Tiếng Lóng MZ</button>
+      <button type="button" class="tab-btn" data-tab="panel-schedule">📅 Lịch Thi Tham Khảo</button>
+      <button type="button" class="tab-btn" data-tab="panel-hotlines">📞 Tổng Đài &amp; Gọi Điện</button>
+    </div>
+  </nav>
+
+  <main class="container main-content" id="panel-cbt"></main>
+  <main class="container main-content hidden" id="panel-writing"></main>
+  <main class="container main-content hidden" id="panel-speaking"></main>
+  <main class="container main-content hidden" id="panel-dict"></main>
+  <main class="container main-content hidden" id="panel-foundation"></main>
+  <main class="container main-content hidden" id="panel-slang"></main>
+  <main class="container main-content hidden" id="panel-schedule"></main>
+  <main class="container main-content hidden" id="panel-hotlines"></main>
+
+  <script src="kiip_core_data.js"></script>
+  <script src="kiip_v2_vocab.js"></script>
+  <script src="kiip_v2_vocab_life.js"></script>
+  <script src="kiip_v2_vocab_2000.js"></script>
+  <script src="kiip_v2_questions.js"></script>
+  <script src="kiip_v2_speaking.js"></script>
+  <script src="kiip_v2_exam40.js"></script>
+  <script src="kiip_v2_domains_extra.js"></script>
+  <script src="kiip_v2_domains_more.js"></script>
+  <script src="kiip_v2_bank_40k.js"></script>
+  <script src="kiip_v2_ota_client.js"></script>
+  <script src="kiip_features.js"></script>
+  <script src="kiip_v2_writing_pro.js"></script>
+  <script src="kiip_v2_speaking_bank150.js"></script>
+  <script src="kiip_v2_speaking_bank200.js"></script>
+  <script src="kiip_v2_speaking_pro.js"></script>
+  <script src="app.js"></script>
+  <script src="kiip_v2_full_trans.js"></script>
+  <script src="kiip_v2_i18n_polish.js"></script>
+  <script src="kiip_v2_hotlines.js"></script>
+  <script src="kiip_v2_freemium_gate.js"></script>
+  <script src="kiip_v2_anti_capture.js"></script>
+  <script src="kiip_v2_legal_notice.js"></script>
+
+  <script>
+    (function () {
+      var VOCAB_TAB_13 = {
+        vi: "📖 Từ Vựng",
+        en: "📖 Vocabulary",
+        zh: "📖 词汇库",
+        th: "📖 คำศัพท์",
+        id: "📖 Kosakata",
+        ru: "📖 Словарь",
+        uz: "📖 Lugʻat",
+        ne: "📖 शब्दावली",
+        km: "📖 វាក្យសព្ទ",
+        mn: "📖 Үгсийн сан",
+        my: "📖 ဝေါဟာရ",
+        tl: "📖 Talasalitaan",
+        lo: "📖 ຄຳສັບ"
+      };
+
+      function syncAllCoreData() {
+        if (!window.KIIP_CORE) return;
+        if (!window.KIIP_CORE.dict) window.KIIP_CORE.dict = {};
+        if (Array.isArray(window.KIIP_VOCAB_2000)) {
+          window.KIIP_VOCAB_2000.forEach(function (row) {
+            if (row && row[0] && !window.KIIP_CORE.dict[row[0]]) {
+              window.KIIP_CORE.dict[row[0]] = {
+                pos: row[1] || "Từ vựng",
+                vi: row[2] || "",
+                en: row[3] || ""
+              };
+            }
+          });
+        }
+      }
+
+      function enforceFullFeatures() {
+        syncAllCoreData();
+        var sel = document.getElementById("lang-select");
+        var curLang = (sel && sel.value) || localStorage.getItem("kiip_v2_lang") || "vi";
+
+        // 1. Đổi tên tab thành "📖 Từ Vựng" cho cả 13 ngôn ngữ
+        var dictBtn = document.querySelector('#main-tabs .tab-btn[data-tab="panel-dict"]');
+        var targetLabel = VOCAB_TAB_13[curLang] || VOCAB_TAB_13.en;
+        if (dictBtn && dictBtn.textContent !== targetLabel) {
+          dictBtn.textContent = targetLabel;
+        }
+
+        // 2. Render đầy đủ kho 2.000+ từ vựng
+        var pDict = document.getElementById("panel-dict");
+        var totalWords = window.KIIP_CORE && window.KIIP_CORE.dict ? Object.keys(window.KIIP_CORE.dict).length : 0;
+        if (pDict && window.KIIP_FEATURES && window.KIIP_FEATURES.renderDict) {
+          var badge = pDict.querySelector("strong");
+          if (!badge || badge.textContent.indexOf(String(totalWords)) === -1) {
+            window.KIIP_FEATURES.renderDict(pDict, curLang);
+          }
+        }
+
+        // 3. Giữ nguyên 105 từ Tiếng Lóng MZ
+        var pSlang = document.getElementById("panel-slang");
+        if (pSlang && window.KIIP_FEATURES && window.KIIP_FEATURES.renderSlang) {
+          if (!pSlang.querySelector("#sl-inp")) {
+            window.KIIP_FEATURES.renderSlang(pSlang, curLang);
+          }
+        }
+
+        // 4. Giữ nguyên 40 chữ cái Hangeul
+        var pFound = document.getElementById("panel-foundation");
+        if (pFound && window.KIIP_FEATURES && window.KIIP_FEATURES.renderFoundation) {
+          if (!pFound.querySelector("#hg-slot-1")) {
+            window.KIIP_FEATURES.renderFoundation(pFound);
+          }
+        }
+      }
+
+      document.addEventListener("click", function (e) {
+        var btn = e.target && e.target.closest ? e.target.closest(".tab-btn") : null;
+        if (btn) setTimeout(enforceFullFeatures, 50);
+      });
+
+      var langSel = document.getElementById("lang-select");
+      if (langSel) {
+        langSel.addEventListener("change", function () {
+          setTimeout(enforceFullFeatures, 80);
+        });
+      }
+
+      window.addEventListener("load", function () {
+        setTimeout(enforceFullFeatures, 150);
+        setTimeout(enforceFullFeatures, 700);
+      });
+    })();
+  </script>
+</body>
+</html>
