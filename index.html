@@ -66,96 +66,84 @@
   <script src="kiip_v2_anti_capture.js"></script>
   <script src="kiip_v2_legal_notice.js"></script>
 
-  <script>
-    (function () {
-      var VOCAB_TAB_13 = {
-        vi: "📖 Từ Vựng",
-        en: "📖 Vocabulary",
-        zh: "📖 词汇库",
-        th: "📖 คำศัพท์",
-        id: "📖 Kosakata",
-        ru: "📖 Словарь",
-        uz: "📖 Lugʻat",
-        ne: "📖 शब्दावली",
-        km: "📖 វាក្យសព្ទ",
-        mn: "📖 Үгсийн сан",
-        my: "📖 ဝေါဟာရ",
-        tl: "📖 Talasalitaan",
-        lo: "📖 ຄຳສັບ"
-      };
+<script>
+  (function () {
+    // 1. Hàm Copy tương thích 100% với Safari trên iPhone/iPad
+    window.universalCopyText = function (text, btnElement) {
+      if (!text) return;
+      var textArea = document.createElement("textarea");
+      textArea.value = text;
+      textArea.style.position = "fixed";
+      textArea.style.top = "0";
+      textArea.style.left = "0";
+      textArea.style.width = "2em";
+      textArea.style.height = "2em";
+      textArea.style.opacity = "0";
+      document.body.appendChild(textArea);
+      textArea.focus();
+      textArea.select();
+      textArea.setSelectionRange(0, 99999); // Bắt buộc cho iOS
 
-      function syncAllCoreData() {
-        if (!window.KIIP_CORE) return;
-        if (!window.KIIP_CORE.dict) window.KIIP_CORE.dict = {};
-        if (Array.isArray(window.KIIP_VOCAB_2000)) {
-          window.KIIP_VOCAB_2000.forEach(function (row) {
-            if (row && row[0] && !window.KIIP_CORE.dict[row[0]]) {
-              window.KIIP_CORE.dict[row[0]] = {
-                pos: row[1] || "Từ vựng",
-                vi: row[2] || "",
-                en: row[3] || ""
-              };
+      var ok = false;
+      try {
+        ok = document.execCommand("copy");
+      } catch (err) {
+        ok = false;
+      }
+      document.body.removeChild(textArea);
+
+      if (!ok && navigator.clipboard) {
+        navigator.clipboard.writeText(text);
+      }
+
+      if (btnElement) {
+        var oldText = btnElement.innerHTML;
+        btnElement.innerHTML = "✅ Đã sao chép!";
+        setTimeout(function () {
+          btnElement.innerHTML = oldText;
+        }, 2000);
+      } else {
+        alert("Đã sao chép mã máy: " + text);
+      }
+    };
+
+    // 2. Bắt sự kiện mọi nút Copy mã máy trên giao diện
+    document.addEventListener("click", function (e) {
+      var btn = e.target && e.target.closest ? e.target.closest("button, a") : null;
+      if (!btn) return;
+      var label = (btn.textContent || "").toLowerCase();
+      if (label.indexOf("copy") !== -1 || label.indexOf("sao chép") !== -1) {
+        var modal = btn.closest(".modal, .card, div") || document.body;
+        var codeEl = modal.querySelector("code, input, .device-id, [id*='device'], [id*='machine'], [id*='code']");
+        var codeText = codeEl ? (codeEl.value || codeEl.textContent || "").trim() : "";
+        if (codeText && codeText.length >= 4) {
+          e.preventDefault();
+          e.stopPropagation();
+          window.universalCopyText(codeText, btn);
+        }
+      }
+    }, true);
+
+    // 3. Hiển thị hướng dẫn cài đặt chuẩn cho iPhone (Safari)
+    var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+    if (isIOS) {
+      window.addEventListener("load", function () {
+        setTimeout(function () {
+          var guideTargets = document.querySelectorAll("[id*='install'], [class*='install'], .guide-box");
+          guideTargets.forEach(function (el) {
+            if ((el.textContent || "").toLowerCase().indexOf("cài đặt") !== -1) {
+              el.innerHTML =
+                "<strong>📲 Hướng dẫn cài đặt trên iPhone (iOS):</strong><br>" +
+                "1. Mở link này bằng trình duyệt <b>Safari</b>.<br>" +
+                "2. Bấm biểu tượng <b>Chia sẻ (hình vuông có mũi tên hướng lên)</b> ở thanh dưới cùng.<br>" +
+                "3. Kéo xuống chọn <b>Thêm vào MH chính (Add to Home Screen)</b> → bấm <b>Thêm</b>.";
             }
           });
-        }
-      }
-
-      function enforceFullFeatures() {
-        syncAllCoreData();
-        var sel = document.getElementById("lang-select");
-        var curLang = (sel && sel.value) || localStorage.getItem("kiip_v2_lang") || "vi";
-
-        // 1. Đổi tên tab thành "📖 Từ Vựng" cho cả 13 ngôn ngữ
-        var dictBtn = document.querySelector('#main-tabs .tab-btn[data-tab="panel-dict"]');
-        var targetLabel = VOCAB_TAB_13[curLang] || VOCAB_TAB_13.en;
-        if (dictBtn && dictBtn.textContent !== targetLabel) {
-          dictBtn.textContent = targetLabel;
-        }
-
-        // 2. Render đầy đủ kho 2.000+ từ vựng
-        var pDict = document.getElementById("panel-dict");
-        var totalWords = window.KIIP_CORE && window.KIIP_CORE.dict ? Object.keys(window.KIIP_CORE.dict).length : 0;
-        if (pDict && window.KIIP_FEATURES && window.KIIP_FEATURES.renderDict) {
-          var badge = pDict.querySelector("strong");
-          if (!badge || badge.textContent.indexOf(String(totalWords)) === -1) {
-            window.KIIP_FEATURES.renderDict(pDict, curLang);
-          }
-        }
-
-        // 3. Giữ nguyên 105 từ Tiếng Lóng MZ
-        var pSlang = document.getElementById("panel-slang");
-        if (pSlang && window.KIIP_FEATURES && window.KIIP_FEATURES.renderSlang) {
-          if (!pSlang.querySelector("#sl-inp")) {
-            window.KIIP_FEATURES.renderSlang(pSlang, curLang);
-          }
-        }
-
-        // 4. Giữ nguyên 40 chữ cái Hangeul
-        var pFound = document.getElementById("panel-foundation");
-        if (pFound && window.KIIP_FEATURES && window.KIIP_FEATURES.renderFoundation) {
-          if (!pFound.querySelector("#hg-slot-1")) {
-            window.KIIP_FEATURES.renderFoundation(pFound);
-          }
-        }
-      }
-
-      document.addEventListener("click", function (e) {
-        var btn = e.target && e.target.closest ? e.target.closest(".tab-btn") : null;
-        if (btn) setTimeout(enforceFullFeatures, 50);
+        }, 600);
       });
+    }
+  })();
+</script>
 
-      var langSel = document.getElementById("lang-select");
-      if (langSel) {
-        langSel.addEventListener("change", function () {
-          setTimeout(enforceFullFeatures, 80);
-        });
-      }
-
-      window.addEventListener("load", function () {
-        setTimeout(enforceFullFeatures, 150);
-        setTimeout(enforceFullFeatures, 700);
-      });
-    })();
-  </script>
 </body>
 </html>
