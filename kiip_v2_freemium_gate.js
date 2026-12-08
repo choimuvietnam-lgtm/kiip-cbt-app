@@ -127,13 +127,13 @@
       };
     } catch (err) {}
   })();
+
   var isIncognitoMode = false;
   if (location.protocol !== "file:" && navigator.storage && navigator.storage.estimate) {
     navigator.storage.estimate().then(function (est) {
       if (est && est.quota && est.quota < 150 * 1024 * 1024) isIncognitoMode = true;
     }).catch(function () {});
   }
-
   function getTrialRemainingMs() {
     if (isIncognitoMode || idbExpiredFlag) return 0;
     var first = Number(localStorage.getItem(TRIAL_KEY) || "0");
@@ -168,6 +168,7 @@
     var btn = document.getElementById("btn-license");
     if (btn) btn.click();
   }
+
   function renderLockedPanel(panelEl) {
     if (!panelEl) return;
     var t = getTxt();
@@ -179,7 +180,6 @@
     var b = panelEl.querySelector("#gate-unlock-btn");
     if (b) b.onclick = openLicensePrompt;
   }
-
   var lastTrackedExamSig = "";
 
   function enforceFreemiumRules() {
@@ -383,6 +383,7 @@
     }
     return id;
   }
+
   var GUIDE_13 = {
     vi: {
       tab: "📲 Cài Đặt & Mã Máy",
@@ -497,14 +498,20 @@
         rstBtn.type = "button";
         rstBtn.id = "btn-admin-reset-24h";
         rstBtn.className = "btn btn-sm btn-outline";
-        rstBtn.style.cssText = "margin-top:8px;margin-left:6px;border-color:#d97706;color:#b45309;font-weight:700;";
+        rstBtn.style.cssText = "margin-top:8px;margin-left:6px;border-color:#d97706;color:#b45309;font-weight:700;cursor:pointer;touch-action:manipulation;";
         rstBtn.textContent = "🔄 Reset 24h (Admin)";
-        rstBtn.onclick = triggerAdminResetPrompt;
+        rstBtn.onclick = function (e) {
+          e.preventDefault();
+          triggerAdminResetPrompt();
+        };
+        rstBtn.ontouchend = function (e) {
+          e.preventDefault();
+          triggerAdminResetPrompt();
+        };
         cpBtn.parentElement.insertBefore(rstBtn, cpBtn.nextSibling);
       }
     }
   }
-
   function ensureGuideAndDeviceTab() {
     getOrCreateDeviceId();
     var firstTab = document.querySelector(".tab-btn");
@@ -561,8 +568,6 @@
       });
     }
   }, true);
-
-     // === NÚT TẢI / LƯU APP VỀ MÁY (HOẠT ĐỘNG CẢ TRONG MESSENGER & TRÌNH DUYỆT) ===
   var SAVE_BTN_13 = {
     vi: "💾 Lưu App về máy",
     en: "💾 Save App File",
@@ -628,7 +633,6 @@
     if (btn.textContent !== label) btn.textContent = label;
   }
 
-  // Tự động cuộn xuống khung Mã Máy trên điện thoại khi bấm tab Cài Đặt & Mã Máy
   document.addEventListener("click", function (e) {
     var clicked = e.target && e.target.closest ? e.target.closest("#tab-btn-guide-id") : null;
     if (clicked) {
@@ -638,12 +642,9 @@
       }, 80);
     }
   }, false);
-
-  // === 4 LỚP CHỐNG CHỤP MÀN HÌNH, CHẶN COPY & ĐÓNG DẤU CHÌM MÃ MÁY ĐỘNG ===
   function setupAntiCaptureShield() {
     if (document.getElementById("kiip-anti-capture-style")) return;
 
-    // Lớp 1: Chặn bôi đen copy chữ trên điện thoại/PC & biến trang in (Ctrl+P / PDF) thành trang trắng
     var st = document.createElement("style");
     st.id = "kiip-anti-capture-style";
     st.textContent =
@@ -652,7 +653,6 @@
       "@media print { body * { display: none !important; } body::after { content: '⚠️ BẢN QUYỀN KOREAN TEST PRO - CẤM IN ẤN & SAO CHÉP'; display: block; text-align: center; font-size: 22px; margin-top: 40vh; color: #b91c1c; font-weight: bold; } }";
     document.head.appendChild(st);
 
-    // Lớp 2: Màn đen che nội dung tức thì khi rời tab, vuốt đa nhiệm hoặc kích hoạt chụp màn hình
     var shield = document.createElement("div");
     shield.id = "kiip-privacy-shield";
     shield.style.cssText = "position:fixed;inset:0;z-index:999999;background:#0f172a;color:#f8fafc;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;";
@@ -680,10 +680,10 @@
     });
 
     window.addEventListener("blur", function () {
+      if (document.getElementById("admin-reset-modal-ios")) return;
       showShield(1800);
     });
 
-    // Lớp 3: Chặn phím tắt chụp màn hình PC (PrintScreen, Win+Shift+S, Ctrl+S, Ctrl+P) & xóa Clipboard
     document.addEventListener("keyup", function (e) {
       if (e.key === "PrintScreen" || e.code === "PrintScreen") {
         showShield(2500);
@@ -707,7 +707,6 @@
       if (e.target && e.target.tagName !== "INPUT" && e.target.tagName !== "TEXTAREA") e.preventDefault();
     }, true);
 
-    // Lớp 4: Đóng dấu chìm động (Máy tính giữ nguyên, Điện thoại chỉ hiện đúng 2 dòng thanh thoát)
     var wm = document.createElement("div");
     wm.id = "kiip-dynamic-watermark";
     document.body.appendChild(wm);
