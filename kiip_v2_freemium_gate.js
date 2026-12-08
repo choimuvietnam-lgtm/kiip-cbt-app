@@ -278,11 +278,54 @@
     }
   }
   function triggerAdminResetPrompt() {
-    var pass = prompt("🔐 Nhập mật khẩu Admin để đặt lại 24h dùng thử & hạn mức ngày:");
-    if (pass === "TRUNGAN20268380") {
+    var oldBox = document.getElementById("admin-reset-modal-ios");
+    if (oldBox) oldBox.remove();
+
+    var wrap = document.createElement("div");
+    wrap.id = "admin-reset-modal-ios";
+    wrap.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,0.82);z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:16px;";
+    wrap.innerHTML =
+      '<div style="max-width:360px;width:100%;background:#fff;border-radius:12px;padding:16px;box-shadow:0 20px 40px rgba(0,0,0,0.45);font-family:sans-serif;">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">' +
+          '<strong style="font-size:15px;color:#b45309;">🔐 Reset 24h Dùng Thử (Admin)</strong>' +
+          '<button type="button" id="arm-close" style="border:1px solid #cbd5e1;background:#f8fafc;border-radius:6px;padding:4px 10px;font-weight:700;cursor:pointer;">✕</button>' +
+        '</div>' +
+        '<p style="font-size:13px;color:#475569;margin:0 0 8px;">Nhập mật khẩu Admin để đặt lại thời gian 24h & lượt thi ngày:</p>' +
+        '<input type="text" id="arm-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Nhập mật khẩu..." style="width:100%;box-sizing:border-box;padding:10px;font-size:16px;border:1.5px solid #f59e0b;border-radius:8px;margin-bottom:10px;-webkit-user-select:text;user-select:text;" />' +
+        '<div style="display:flex;gap:8px;">' +
+          '<button type="button" id="arm-submit" style="flex:1;padding:10px;background:#d97706;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;">🔄 Xác Nhận Reset 24h</button>' +
+        '</div>' +
+      '</div>';
+
+    document.body.appendChild(wrap);
+
+    var inp = wrap.querySelector("#arm-input");
+    var btnClose = wrap.querySelector("#arm-close");
+    var btnSubmit = wrap.querySelector("#arm-submit");
+
+    setTimeout(function () { if (inp) inp.focus(); }, 100);
+
+    btnClose.onclick = function () { wrap.remove(); };
+
+    function doResetNow() {
+      var pass = (inp.value || "").trim().toUpperCase();
+      if (pass !== "TRUNGAN20268380") {
+        alert("❌ Sai mật khẩu Admin!");
+        return;
+      }
+
       var nowTs = Date.now();
-      localStorage.setItem(TRIAL_KEY, String(nowTs));
-      localStorage.removeItem(QUOTA_KEY);
+      try {
+        localStorage.setItem(TRIAL_KEY, String(nowTs));
+        localStorage.removeItem(QUOTA_KEY);
+      } catch (e) {}
+
+      function finishReload() {
+        wrap.remove();
+        alert("✅ Đã đặt lại 24h dùng thử & hạn mức ngày thành công!");
+        window.location.href = window.location.pathname + "?reset=" + nowTs;
+      }
+
       if (window.indexedDB) {
         try {
           var req = indexedDB.open("KTestTrialDB", 1);
@@ -293,22 +336,21 @@
             var db = ev.target.result;
             var tx = db.transaction("meta", "readwrite");
             tx.objectStore("meta").put(nowTs, "first_ts");
-            tx.oncomplete = function () {
-              db.close();
-              alert("✅ Đã đặt lại 24h dùng thử & hạn mức ngày về ban đầu!");
-              location.reload();
-            };
+            tx.oncomplete = function () { db.close(); finishReload(); };
+            tx.onerror = function () { finishReload(); };
           };
-          req.onerror = function () {
-            alert("✅ Đã đặt lại 24h dùng thử!");
-            location.reload();
-          };
+          req.onerror = finishReload;
           return;
         } catch (err) {}
       }
-      alert("✅ Đã đặt lại 24h dùng thử & hạn mức ngày về ban đầu!");
-      location.reload();
+      finishReload();
     }
+
+    btnSubmit.onclick = doResetNow;
+    btnSubmit.ontouchend = function (e) {
+      e.preventDefault();
+      doResetNow();
+    };
   }
 
   document.addEventListener("keydown", function (e) {
