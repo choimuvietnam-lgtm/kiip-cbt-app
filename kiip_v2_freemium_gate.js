@@ -510,8 +510,43 @@
         };
         cpBtn.parentElement.insertBefore(rstBtn, cpBtn.nextSibling);
       }
+
+      if (!proOk && !p.querySelector("#direct-pro-box")) {
+        var box = document.createElement("div");
+        box.id = "direct-pro-box";
+        box.style.cssText = "margin-top:14px;padding-top:12px;border-top:1px dashed #93c5fd;";
+        box.innerHTML =
+          '<div style="font-size:13px;font-weight:700;color:#1e3a8a;margin-bottom:6px;">🔓 Nhập Mã Kích Hoạt PRO (PRO-XXXXX-XXXXX):</div>' +
+          '<input type="text" id="direct-pro-input" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" placeholder="PRO-XXXXX-XXXXX" style="width:100%;max-width:260px;padding:9px 10px;font-size:16px;font-weight:700;text-align:center;border:1.5px solid #2563eb;border-radius:8px;text-transform:uppercase;-webkit-user-select:text;user-select:text;" />' +
+          '<br/><button type="button" id="direct-pro-btn" class="btn btn-sm" style="margin-top:8px;background:#16a34a;color:#fff;border:none;font-weight:800;padding:8px 16px;cursor:pointer;touch-action:manipulation;">✅ Kích Hoạt PRO Trọn Đời</button>';
+        cpBtn.parentElement.appendChild(box);
+
+        var pInp = box.querySelector("#direct-pro-input");
+        var pBtn = box.querySelector("#direct-pro-btn");
+
+        function activateProNow() {
+          var val = (pInp.value || "").trim().toUpperCase().replace(/\s+/g, "");
+          if (!val) {
+            alert("Vui lòng dán mã PRO-XXXXX-XXXXX!");
+            return;
+          }
+          localStorage.setItem("kiip_device_id_v1", devId);
+          localStorage.setItem("kiip_pro_license_v1", val);
+          if (isProActivated()) {
+            alert("🎉 Kích hoạt PRO trọn đời thành công!");
+            window.location.href = window.location.pathname + "?pro=" + Date.now();
+          } else {
+            localStorage.removeItem("kiip_pro_license_v1");
+            alert("❌ Mã Key không khớp với Mã Thiết Bị (" + devId + "). Vui lòng kiểm tra lại!");
+          }
+        }
+
+        pBtn.onclick = function (e) { e.preventDefault(); activateProNow(); };
+        pBtn.ontouchend = function (e) { e.preventDefault(); activateProNow(); };
+      }
     }
   }
+
   function ensureGuideAndDeviceTab() {
     getOrCreateDeviceId();
     var firstTab = document.querySelector(".tab-btn");
