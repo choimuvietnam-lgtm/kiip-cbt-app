@@ -434,18 +434,32 @@
     var cpBtn = p.querySelector("#btn-copy-dev-id");
     if (cpBtn) {
       cpBtn.onclick = function () {
+        var ta = document.createElement("textarea");
+        ta.value = devId;
+        ta.setAttribute("readonly", "");
+        ta.style.cssText = "position:fixed;top:0;left:0;opacity:0;";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        ta.setSelectionRange(0, 99999);
+        try { document.execCommand("copy"); } catch (e) {}
+        ta.remove();
         if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(devId);
-        } else {
-          var ta = document.createElement("textarea");
-          ta.value = devId;
-          document.body.appendChild(ta);
-          ta.select();
-          document.execCommand("copy");
-          ta.remove();
+          navigator.clipboard.writeText(devId).catch(function () {});
         }
         alert(curG.copied + " (" + devId + ")");
       };
+
+      if (!p.querySelector("#btn-admin-reset-24h")) {
+        var rstBtn = document.createElement("button");
+        rstBtn.type = "button";
+        rstBtn.id = "btn-admin-reset-24h";
+        rstBtn.className = "btn btn-sm btn-outline";
+        rstBtn.style.cssText = "margin-top:8px;margin-left:6px;border-color:#d97706;color:#b45309;font-weight:700;";
+        rstBtn.textContent = "🔄 Reset 24h (Admin)";
+        rstBtn.onclick = triggerAdminResetPrompt;
+        cpBtn.parentElement.insertBefore(rstBtn, cpBtn.nextSibling);
+      }
     }
   }
 
